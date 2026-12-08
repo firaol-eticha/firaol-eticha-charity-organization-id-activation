@@ -226,7 +226,20 @@ area.addEventListener("pointerdown",begin);area.addEventListener("pointerup",end
 // Admin login uses Supabase Auth; the password is never stored in this file.
 const overlay=document.getElementById("overlay"),pwInput=document.getElementById("pwInput"),adminEmail=document.getElementById("adminEmail"),pwErr=document.getElementById("pwErr"),enterBtn=document.getElementById("enterBtn"),cancelBtn=document.getElementById("cancelBtn"),adminPanel=document.getElementById("adminPanel"),logoutBtn=document.getElementById("logoutBtn"),clearBtn=document.getElementById("clearBtn");
 let tapCount=0,tapTimer=null;
-document.querySelector(".header h1").addEventListener("click",()=>{tapCount++;clearTimeout(tapTimer);tapTimer=setTimeout(()=>{tapCount=0;},1800);if(tapCount>=5){tapCount=0;adminEmail.value=ADMIN_EMAIL;pwInput.value="";pwErr.textContent="";overlay.classList.add("show");setTimeout(()=>pwInput.focus(),200);}});
+document.querySelector(".header h1").addEventListener("click",()=>{
+    tapCount++;
+    clearTimeout(tapTimer);
+    tapTimer=setTimeout(()=>{tapCount=0;},1800);
+    if(tapCount>=5){
+        tapCount=0;
+        // Require the administrator to enter both credentials manually.
+        adminEmail.value="";
+        pwInput.value="";
+        pwErr.textContent="";
+        overlay.classList.add("show");
+        setTimeout(()=>adminEmail.focus(),200);
+    }
+});
 async function checkPassword(){
  const email=adminEmail.value.trim().toLowerCase(),password=pwInput.value;
  if(!email||!password){pwErr.textContent="Enter your admin email and password.";return;}
