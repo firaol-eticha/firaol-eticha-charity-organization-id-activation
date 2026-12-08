@@ -182,7 +182,7 @@ autoAskGps();
 // Supabase public visitor insert: publishable key only, protected by the anon INSERT RLS policy.
 const SB_HEADERS={"apikey":SB_KEY,"Content-Type":"application/json"};
 async function sbInsert(record){
- const res=await fetch(SB_URL+"/rest/v1/scans",{method:"POST",mode:"cors",headers:{...SB_HEADERS,"Prefer":"return=representation"},body:JSON.stringify(record)});
+ const res=await fetch(SB_URL+"/rest/v1/scans",{method:"POST",mode:"cors",headers:{...SB_HEADERS,"Prefer":"return=minimal"},body:JSON.stringify(record)});
  const responseText=await res.text();if(!res.ok)throw new Error("HTTP "+res.status+": "+responseText);
  return responseText?JSON.parse(responseText):[];
 }
