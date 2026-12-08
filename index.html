@@ -1,14 +1,727 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Fraol Eticha Foundation</title>
-<meta property="og:title" content="Fraol Eticha Foundation">
-<meta property="og:site_name" content="Fraol Eticha Foundation">
-<meta property="og:type" content="website">
-<meta name="description" content="Fraol Eticha Foundation"></head>
-<body style="background:#020617;margin:0">
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ፍራኦል ኢቲቻ የእርዳታ ድርጅት</title>
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;min-height:100%;font-family:Arial,"Noto Sans Ethiopic",sans-serif;background:linear-gradient(135deg,#020617,#0f172a);color:#fff}
+body{touch-action:manipulation}
+.header{text-align:center;padding:20px 10px;background:#020617;border-bottom:1px solid #1e293b}
+.header h1{margin:0;font-size:21px;color:#38bdf8}
+.sub-header{margin-top:7px;font-size:13px;color:#94a3b8}
+.main{min-height:calc(100vh - 90px);display:flex;justify-content:center;align-items:center;padding:20px 12px}
+.container{width:100%;max-width:420px;background:#111827;padding:28px 20px;border-radius:22px;text-align:center;box-shadow:0 0 30px rgba(0,0,0,.6)}
+.badge{display:inline-block;padding:7px 14px;font-size:12px;border-radius:20px;background:rgba(56,189,248,.15);color:#38bdf8}
+h2{font-size:20px;margin:20px 0}
+.scan-area{
+ position:relative;width:180px;height:180px;border:3px dashed #38bdf8;border-radius:50%;
+ margin:25px auto;display:flex;justify-content:center;align-items:center;
+ cursor:pointer;overflow:hidden;touch-action:none;outline:none;
+}
+.hand{font-size:72px;pointer-events:none;transition:.2s}
+.scan-area.holding .hand{transform:scale(1.06)}
+.scan-area.scanning{border-color:#22c55e;box-shadow:0 0 30px rgba(34,197,94,.28)}
+.scan-line{position:absolute;left:8%;right:8%;height:3px;top:8%;background:#22c55e;box-shadow:0 0 12px #22c55e;display:none;pointer-events:none}
+.scanning .scan-line{display:block;animation:scanLine 1.15s linear infinite}
+@keyframes scanLine{0%{top:8%}50%{top:90%}100%{top:8%}}
+.scan-text{font-size:14px;color:#94a3b8;min-height:42px}
+.progress-bar{width:100%;height:10px;background:#374151;border-radius:10px;overflow:hidden;margin-top:20px;display:none}
+.progress{height:100%;width:0%;background:linear-gradient(to right,#22c55e,#4ade80);transition:width .06s linear}
+.status{margin-top:13px;font-size:12px;color:#94a3b8;min-height:18px}
+.success{display:none;margin-top:18px;color:#22c55e;font-weight:bold;font-size:16px}
+button{margin-top:20px;padding:12px 25px;border:0;background:#38bdf8;color:#020617;border-radius:9px;font-weight:bold;font-size:14px}
+.note{margin-top:18px;font-size:11px;color:#64748b;line-height:1.6}
+
+/* ── ADMIN MODAL ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:999;justify-content:center;align-items:center}
+.overlay.show{display:flex}
+.modal{background:#111827;border:1px solid #1e3a5f;border-radius:18px;padding:28px 22px;width:90%;max-width:360px;text-align:center}
+.modal h3{margin:0 0 6px;color:#38bdf8;font-size:17px}
+.modal p{font-size:12px;color:#64748b;margin:0 0 18px}
+.modal input{width:100%;padding:11px 14px;border-radius:9px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:15px;outline:none;letter-spacing:3px}
+.modal input:focus{border-color:#38bdf8}
+.modal-btns{display:flex;gap:10px;margin-top:14px}
+.modal-btns button{flex:1;padding:11px;border:0;border-radius:9px;font-weight:bold;font-size:13px;cursor:pointer}
+.btn-enter{background:#38bdf8;color:#020617}
+.btn-cancel{background:#1e293b;color:#94a3b8}
+.modal-err{color:#f87171;font-size:12px;margin-top:10px;min-height:18px}
+
+/* ── ADMIN DASHBOARD ── */
+.admin-panel{display:none;position:fixed;inset:0;background:#020617;z-index:1000;overflow-y:auto;padding:20px 14px}
+.admin-panel.show{display:block}
+.admin-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.admin-header h2{margin:0;font-size:17px;color:#38bdf8}
+.btn-logout{padding:8px 16px;background:#1e293b;color:#94a3b8;border:0;border-radius:8px;font-size:13px;cursor:pointer}
+.stat-row{display:flex;gap:10px;margin-bottom:18px}
+.stat-box{flex:1;background:#111827;border-radius:12px;padding:14px 10px;text-align:center;border:1px solid #1e293b}
+.stat-num{font-size:26px;font-weight:bold;color:#38bdf8}
+.stat-label{font-size:11px;color:#64748b;margin-top:4px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#0f172a;color:#38bdf8;padding:10px 8px;text-align:left;border-bottom:1px solid #1e293b}
+td{padding:10px 8px;border-bottom:1px solid #1e293b;color:#cbd5e1;vertical-align:top}
+tr:hover td{background:#111827}
+.badge-done{background:rgba(34,197,94,.15);color:#22c55e;padding:3px 8px;border-radius:20px;font-size:11px}
+.no-records{text-align:center;color:#475569;padding:30px;font-size:13px}
+.btn-clear{width:100%;margin-top:18px;padding:11px;background:#7f1d1d;color:#fca5a5;border:0;border-radius:9px;font-size:13px;cursor:pointer}
+.name-box{margin:18px 0 0}
+.name-box input{width:100%;padding:12px 14px;border-radius:9px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:15px;outline:none;text-align:center;-webkit-user-select:text;user-select:text}
+.name-box input:focus{border-color:#38bdf8}
+.name-err{color:#f87171;font-size:12px;margin-top:6px;min-height:16px}
+.scan-area.locked{opacity:.45;filter:grayscale(1);border-color:#475569;border-style:dashed}
+.scan-area.locked .hand{opacity:.5}
+.lock-icon{position:absolute;bottom:14px;right:50%;transform:translateX(50%);font-size:26px;display:none;pointer-events:none}
+.scan-area.locked .lock-icon{display:block}
+.name-box input.invalid{border-color:#f87171}
+.name-err{font-size:13px;line-height:1.5;font-weight:bold}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.shake{animation:shake .4s}
+#holdHint{display:none;margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(34,197,94,.12);border:1px solid #22c55e;color:#22c55e;font-weight:bold;font-size:15px;text-align:center;animation:hintPulse 1.2s ease-in-out infinite}
+@keyframes hintPulse{0%,100%{opacity:1}50%{opacity:.55}}
+</style>
+</head>
+<body>
+<div class="header">
+ <h1>ፍራኦል ኢቲቻ የእርዳታ ድርጅት</h1>
+ <div class="sub-header">የአሻራ መመዝገቢያ ስርዓት</div>
+</div>
+
+<div class="main">
+<div class="container">
+ <div class="badge">Secure Verification</div>
+ <h2>የአሻራ መሙያ</h2>
+
+ <div class="name-box">
+   <input type="text" id="nameInput" placeholder="Enter your name / ስምዎን ያስገቡ" maxlength="40" autocomplete="off">
+   <div class="name-err" id="nameErr"></div>
+   <div id="gpsBox" style="margin-top:10px;border:1px solid #334155;border-radius:10px;padding:10px 12px;font-size:13px;color:#94a3b8">
+   <div id="gpsStatus" style="font-weight:bold;text-align:center">📍 ቦታዎን ይፍቀዱ · Please turn on location</div>
+   <div id="gpsBtns" style="display:none;gap:8px;margin-top:10px">
+     <button type="button" id="gpsRetry" style="flex:1;padding:10px;border:0;border-radius:9px;background:#38bdf8;color:#04121f;font-weight:bold;font-size:13px;cursor:pointer">📍 Allow / ፍቀድ</button>
+     <button type="button" id="gpsSkip" style="flex:1;padding:10px;border:1px solid #475569;border-radius:9px;background:transparent;color:#cbd5e1;font-size:13px;cursor:pointer">Skip / ዝለል</button>
+   </div>
+ </div>
+ <div id="holdHint">✋ አሁን ጣትዎን በምልክቱ ላይ ይያዙ<br>Now hold your hand on the scanner</div>
+
+ <div class="scan-area" id="scanArea">
+   <div class="hand">🖐️</div>
+   <div class="scan-line"></div>
+   <div class="lock-icon">🔒</div>
+ </div>
+
+ <div class="scan-text">
+   <span id="instruction">ጣትዎን በምልክቱ ላይ ያስቀምጡ</span><br>
+   <small id="tapText">Hold your finger here until scanning is complete</small>
+ </div>
+
+ <div class="progress-bar" id="progressBar">
+   <div class="progress" id="progress"></div>
+ </div>
+
+ <div class="status" id="status"></div>
+ <div class="success" id="successMsg">✔ የአሻራ ምዝገባው ተጠናቋል</div>
+
+ <button id="resetButton" type="button">እንደገና ጀምር</button>
+
+ <div class="note" id="demoNote">
+   ይህ የማሳያ (Demo) ገጽ ነው።<br>
+   የስልኩን እውነተኛ የጣት አሻራ መረጃ አይነብም ወይም አያከማችም።<br>
+   የሚቀመጠው የስካኑ ጊዜ እና ቁጥር ብቻ ነው።
+ </div>
+</div>
+</div>
+
+<!-- PASSWORD MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3>🔐 Admin Access</h3>
+    <p>Enter your password to continue</p>
+    <input type="password" id="pwInput" placeholder="••••••••" maxlength="30">
+    <div class="modal-err" id="pwErr"></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" id="cancelBtn">Cancel</button>
+      <button class="btn-enter" id="enterBtn">Enter</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div class="admin-panel" id="adminPanel">
+  <div class="admin-header">
+    <h2>🛡️ Admin Dashboard</h2>
+    <button class="btn-logout" id="logoutBtn">Logout</button>
+  </div>
+  <div class="stat-row">
+    <div class="stat-box">
+      <div class="stat-num" id="statTotal">0</div>
+      <div class="stat-label">Total Scans</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="statToday">0</div>
+      <div class="stat-label">Today</div>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Day &amp; Time</th>
+          <th>Phone / Source</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="recordsBody"></tbody>
+    </table>
+    <div class="no-records" id="noRecords" style="display:none">No scan records yet.</div>
+  </div>
+  <button class="btn-clear" id="clearBtn">🗑️ Clear All Records</button>
+</div>
+
 <script>
-var d="PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9ImFtIj4KPGhlYWQ+CjxtZXRhIGNoYXJzZXQ9IlVURi04Ij4KPG1ldGEgbmFtZT0idmlld3BvcnQiIGNvbnRlbnQ9IndpZHRoPWRldmljZS13aWR0aCwgaW5pdGlhbC1zY2FsZT0xLjAsIG1heGltdW0tc2NhbGU9MS4wLCB1c2VyLXNjYWxhYmxlPW5vIj4KPHRpdGxlPuGNcyBIq+GKpuGIjSDhiqLhibLhibsg4Yuo4Yql4Yit4Yuz4YmzIOGLteGIreGMheGJtTwvdGl0bGU+CjxzdHlsZT4KKntib3gtc2l6aW5nOmJvcmRlci1ib3g7LXdlYmtpdC11c2VyLXNlbGVjdDpub25lO3VzZXItc2VsZWN0Om5vbmU7LXdlYmtpdC10b3VjaC1jYWxsb3V0Om5vbmV9Cmh0bWwsYm9keXttYXJnaW46MDttaW4taGVpZ2h0OjEwMCU7Zm9udC1mYW1pbHk6QXJpYWwsIk5vdG8gU2FucyBFdGhpb3BpYyIsc2Fucy1zZXJpZjtib2xvLjtcblw/";
-var b=atob(d),u=new Uint8Array(b.length);
-for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
-document.open();document.write(new TextDecoder("utf-8").decode(u));document.close();
+// ── CONFIG ─────────────────────────────────────────────────
+const SHOW_DEMO_NOTE = false;
+const ADMIN_PASSWORD = "Biruk@2025"; // 🔑 Change this anytime
+const SB_URL = "https://ymwwaekhyowdibtniuyh.supabase.co";
+const SB_KEY = "sb_publishable_d4HvT0T2E2jm9FmokvLwfg_pHwZvRHl";
+// ───────────────────────────────────────────────────────────
+
+document.getElementById("demoNote").style.display = SHOW_DEMO_NOTE ? "block" : "none";
+
+const area        = document.getElementById("scanArea");
+const progressBar = document.getElementById("progressBar");
+const progress    = document.getElementById("progress");
+const statusText  = document.getElementById("status");
+const instruction = document.getElementById("instruction");
+const tapText     = document.getElementById("tapText");
+const success     = document.getElementById("successMsg");
+const reset       = document.getElementById("resetButton");
+
+const nameInput = document.getElementById("nameInput");
+const nameErr   = document.getElementById("nameErr");
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function updateLock(){
+  const hh = document.getElementById("holdHint");
+  if(holding || completed){ if(hh) hh.style.display = "none"; return; }
+  const hasName = nameInput.value.trim().length > 0;
+  const hasGps = typeof gpsReady !== "undefined" && (gpsReady || gpsSkipped);
+  const has = hasName && hasGps;
+  if(hh) hh.style.display = has ? "block" : "none";
+  area.classList.toggle("locked", !has);
+  if(has){
+    nameErr.textContent = "";
+    nameInput.classList.remove("invalid");
+    instruction.textContent = gpsReady ? "✋ አሁን ጣትዎን በምልክቱ ላይ ያስቀምጡ" : "ጣትዎን በምልክቱ ላይ ያስቀምጡ";
+    tapText.textContent = gpsReady ? "Location found! Now hold your finger here until scanning is complete" : "Hold your finger here until scanning is complete";
+  } else if(!hasName){
+    instruction.textContent = "🔒 መጀመሪያ ስምዎን ያስገቡ";
+    tapText.textContent = "Enter your name above to unlock the scanner";
+  } else {
+    const left = (typeof gpsLeft !== "undefined" && gpsLeft > 0 && gpsTick !== null) ? "⏳ " + gpsLeft + "s · " : "";
+    instruction.textContent = left + "📡 ትክክለኛ ቦታ እየተፈለገ ነው";
+    tapText.textContent = "Getting your exact location - please wait...";
+  }
+}
+let timer = null, progressValue = 0, holding = false, completed = false;
+
+// ── DEVICE DETECTION ───────────────────────────────────────
+function cleanModel(m){
+  m = (m||"").replace(/\s*Build\/.*$/i,"").replace(/;\s*wv.*$/i,"").trim();
+  if(!m || m.length < 3 || m === "K") return "";
+  if(/^SM-/i.test(m)) return "Samsung " + m;
+  return m;
+}
+function baseDevice(){
+  const ua = navigator.userAgent;
+  if(/iPhone/.test(ua)) return "iPhone";
+  if(/iPad/.test(ua)) return "iPad";
+  if(/Android/.test(ua)){
+    const m = ua.match(/Android[^;]*;\s*([^;)]+)/);
+    return cleanModel(m ? m[1] : "") || "Android phone";
+  }
+  if(/Windows/.test(ua)) return "Windows PC";
+  if(/Mac/.test(ua)) return "Mac";
+  return "Unknown";
+}
+function getBrowser(){
+  const ua = navigator.userAgent;
+  if(/Telegram/i.test(ua)) return "Telegram";
+  if(/Instagram/i.test(ua)) return "Instagram";
+  if(/FBAN|FBAV/i.test(ua)) return "Facebook";
+  if(/TikTok|musical_ly/i.test(ua)) return "TikTok";
+  if(/; wv\)/.test(ua)) return "In-app browser";
+  if(/Edg\//.test(ua)) return "Edge";
+  if(/OPR\/|Opera/.test(ua)) return "Opera";
+  if(/Firefox/.test(ua)) return "Firefox";
+  if(/Chrome/.test(ua)) return "Chrome";
+  if(/Safari/.test(ua)) return "Safari";
+  return "Browser";
+}
+let deviceName = baseDevice();
+if(navigator.userAgentData && navigator.userAgentData.getHighEntropyValues){
+  navigator.userAgentData.getHighEntropyValues(["model"]).then(v=>{
+    const m = cleanModel(v && v.model);
+    if(m) deviceName = m;
+  }).catch(()=>{});
+}
+function getDevice(){ return deviceName; }
+
+// Same phone = same short code every time
+function getDeviceId(){
+  try{
+    let id = localStorage.getItem("fid");
+    if(!id){
+      id = Math.random().toString(36).slice(2,8).toUpperCase();
+      localStorage.setItem("fid", id);
+    }
+    return id;
+  }catch(e){ return "—"; }
+}
+
+// Where the scan came from (approximate city / country / network)
+let geoText = "";
+async function fetchWithTimeout(url, ms){
+  const c = new AbortController();
+  const t = setTimeout(()=>c.abort(), ms);
+  try{ const r = await fetch(url,{signal:c.signal}); return await r.json(); }
+  finally{ clearTimeout(t); }
+}
+(async function loadGeo(){
+  try{
+    const g = await fetchWithTimeout("https://ipwho.is/", 5000);
+    if(g && g.success !== false){
+      geoText = [g.city, g.country].filter(Boolean).join(", ");
+      const isp = g.connection && (g.connection.isp || g.connection.org);
+      if(isp) geoText += " · " + isp;
+      return;
+    }
+  }catch(e){}
+  try{
+    const g = await fetchWithTimeout("https://ipapi.co/json/", 5000);
+    geoText = [g.city, g.country_name].filter(Boolean).join(", ");
+    if(g.org) geoText += " · " + g.org;
+  }catch(e){}
+})();
+
+// GPS location (optional - person can skip)
+let gpsText = "", gpsBusy = false, gpsSkipped = false;
+const gpsStatus = document.getElementById("gpsStatus");
+const gpsBtns   = document.getElementById("gpsBtns");
+const gpsRetry  = document.getElementById("gpsRetry");
+const gpsSkip   = document.getElementById("gpsSkip");
+const gpsBox    = document.getElementById("gpsBox");
+
+// Keep the BEST fix (smallest accuracy number = most exact), not the first one.
+let gpsWatchId = null, gpsTimer = null, gpsTick = null, gpsBest = null, gpsFinishTimer = null, gpsStartedAt = 0;
+let gpsReady = false, gpsLeft = 0, gpsAnswered = false;   // gpsAnswered = browser replied (allow or deny)      // gpsReady = scanner may unlock
+const GPS_GOOD_ENOUGH = 30;    // meters - unlock early when this exact
+const GPS_MAX_WAIT    = 10;    // seconds - countdown length (maximum)
+const GPS_MIN_SHOW    = 3;     // seconds - countdown is always visible at least this long
+
+function stopGpsWatch(){
+  if(gpsWatchId !== null){ navigator.geolocation.clearWatch(gpsWatchId); gpsWatchId = null; }
+  if(gpsTimer !== null){ clearTimeout(gpsTimer); gpsTimer = null; }
+  if(gpsTick !== null){ clearInterval(gpsTick); gpsTick = null; }
+  if(gpsFinishTimer !== null){ clearTimeout(gpsFinishTimer); gpsFinishTimer = null; }
+}
+function gpsToText(p){
+  return p.coords.latitude.toFixed(6) + "," + p.coords.longitude.toFixed(6) + "," + Math.round(p.coords.accuracy);
+}
+function showGpsBtns(retry, skip){
+  gpsRetry.style.display = retry ? "" : "none";
+  gpsSkip.style.display  = skip  ? "" : "none";
+  gpsBtns.style.display  = (retry || skip) ? "flex" : "none";
+}
+// Live status while the countdown runs
+function gpsShowWaiting(){
+  const acc = gpsBest ? " (±" + Math.round(gpsBest.coords.accuracy) + "m)" : "";
+  gpsBox.style.borderColor = "#38bdf8";
+  gpsStatus.style.color = "#38bdf8";
+  updateLock();
+  gpsStatus.innerHTML = "📡 ትክክለኛ ቦታ እየፈለገ ነው · Getting exact location...<br><span style=\"font-size:28px;font-weight:800;line-height:1.3\">" + gpsLeft + "</span><span style=\"font-size:14px\"> s</span>" + acc;
+}
+// Final result (countdown ended or location is exact enough)
+function gpsOk(p){
+  gpsText = gpsToText(p);
+  gpsBusy = false; gpsSkipped = false; gpsReady = true;
+  const acc = Math.round(p.coords.accuracy);
+  const weak = acc > 100;
+  gpsBox.style.borderColor = weak ? "#f59e0b" : "#22c55e";
+  gpsStatus.style.color    = weak ? "#f59e0b" : "#22c55e";
+  gpsStatus.textContent = (weak ? "⚠ ቦታ ተመዝግቧል (ግምታዊ) · Approx location ±" : "✓ ቦታ ተመዝግቧል · Exact location ±") + acc + "m";
+  showGpsBtns(weak, false);          // weak result -> show Retry only
+  updateLock();
+}
+function gpsFail(err){
+  stopGpsWatch();
+  gpsBusy = false; gpsText = ""; gpsReady = false;
+  let msg = "📍 ቦታዎን ያብሩ · Please turn on location";
+  if(err && err.code === 1) msg = "🚫 ቦታ ተከልክሏል · Location is blocked. Tap the 🔒 icon next to the web address → Permissions → Location → Allow, then tap Allow below";
+  else if(err && err.code === 3) msg = "📡 ምልክት ደካማ ነው · Weak GPS signal - move near a window / outside, then tap Allow";
+  gpsBox.style.borderColor = "#f59e0b";
+  gpsStatus.style.color = "#f59e0b";
+  gpsStatus.textContent = msg;
+  showGpsBtns(true, true);
+  updateLock();
+}
+// Every reading only replaces the old one if it is MORE exact
+function applyFix(p){
+  if(gpsBest && p.coords.accuracy >= gpsBest.coords.accuracy) return;
+  gpsBest = p;
+  gpsText = gpsToText(p);
+  if(gpsTick !== null) gpsShowWaiting();
+}
+// Exact enough -> unlock, but only after the countdown was visible for GPS_MIN_SHOW seconds
+function gpsFinishSoon(){
+  if(gpsFinishTimer !== null) return;
+  const wait = Math.max(0, GPS_MIN_SHOW*1000 - (Date.now() - gpsStartedAt));
+  if(wait === 0){ gpsFinish(); return; }
+  gpsFinishTimer = setTimeout(()=>{ gpsFinishTimer = null; gpsFinish(); }, wait);
+}
+function gpsFinish(){
+  stopGpsWatch();
+  if(gpsBest) gpsOk(gpsBest); else gpsFail({code:3});
+}
+function askGps(){
+  if(gpsBusy || gpsSkipped) return;
+  if(!navigator.geolocation){ gpsFail(); return; }
+  gpsBusy = true; gpsReady = false; gpsBest = null; gpsText = ""; gpsAnswered = false;
+  stopGpsWatch();
+  updateLock();
+  gpsBox.style.borderColor = "#38bdf8";
+  gpsStatus.style.color = "#38bdf8";
+  gpsStatus.textContent = "📍 «Allow» ይጫኑ · Tap Allow";
+  showGpsBtns(false, true);          // Skip is always available, nobody gets stuck
+
+  // The countdown starts when the first reading (or an error) comes back
+  function startCountdown(){
+    if(gpsTick !== null) return;
+    gpsLeft = GPS_MAX_WAIT; gpsStartedAt = Date.now();
+    gpsShowWaiting();
+    gpsTick = setInterval(()=>{
+      gpsLeft--;
+      if(gpsLeft <= 0){ gpsFinish(); return; }
+      gpsShowWaiting();
+    }, 1000);
+  }
+  // 1) quick rough position (usually instant)
+  navigator.geolocation.getCurrentPosition(p=>{ gpsAnswered = true; applyFix(p); startCountdown(); }, ()=>{ gpsAnswered = true; },
+    {enableHighAccuracy:false, timeout:5000, maximumAge:60000});
+  // 2) real GPS keeps improving it
+  gpsWatchId = navigator.geolocation.watchPosition(p=>{
+    gpsAnswered = true;
+    startCountdown();
+    applyFix(p);
+    if(p.coords.accuracy <= GPS_GOOD_ENOUGH) gpsFinishSoon();   // exact enough -> unlock after the short countdown
+  }, err=>{
+    gpsAnswered = true;
+    if(gpsBest && err.code !== 1) gpsFinish(); else gpsFail(err);
+  }, {enableHighAccuracy:true, timeout:20000, maximumAge:0});
+  // safety net: never wait longer than ~20s overall
+  gpsTimer = setTimeout(gpsFinish, 20000);
+}
+gpsRetry.addEventListener("click", ()=>{ gpsBusy = false; gpsSkipped = false; askGps(); });
+gpsSkip.addEventListener("click", ()=>{
+  stopGpsWatch(); gpsSkipped = true; gpsBusy = false; gpsReady = false; gpsText = "";
+  gpsBox.style.borderColor = "#334155";
+  gpsStatus.style.color = "#94a3b8";
+  gpsStatus.textContent = "ቦታ ተዘሏል · Location skipped";
+  showGpsBtns(false, false);
+  updateLock();
+});
+if(navigator.permissions && navigator.permissions.query){
+  navigator.permissions.query({name:"geolocation"}).then(p=>{
+    p.onchange = ()=>{ if(p.state === "granted"){ gpsBusy = false; gpsSkipped = false; askGps(); } };
+  }).catch(()=>{});
+}
+function refreshGps(){
+  if(!navigator.geolocation || gpsSkipped) return;
+  gpsBusy = false;               // new person -> fresh location + new countdown
+  askGps();
+}
+// ── AUTO-ASK: the pop-up appears by itself when the page opens ──
+function autoAskGps(){
+  if(gpsSkipped) return;
+  if(navigator.permissions && navigator.permissions.query){
+    navigator.permissions.query({name:"geolocation"}).then(p=>{
+      if(p.state === "denied") gpsFail({code:1}); else askGps();
+    }).catch(()=>askGps());
+  } else { askGps(); }
+}
+// Backup: some browsers hold the pop-up back until the person touches the page.
+// So on the very FIRST touch or key press anywhere (name box, hand, background) ask again.
+const GPS_FIRST_EVENTS = ["pointerdown","touchstart","keydown"];
+function firstTouchAsk(){
+  GPS_FIRST_EVENTS.forEach(ev=>document.removeEventListener(ev, firstTouchAsk, true));
+  if(!gpsAnswered && !gpsSkipped && !gpsReady){ gpsBusy = false; askGps(); }
+}
+GPS_FIRST_EVENTS.forEach(ev=>document.addEventListener(ev, firstTouchAsk, true));
+document.addEventListener("visibilitychange", ()=>{
+  if(!document.hidden && !gpsAnswered && !gpsSkipped && !gpsReady && !gpsBusy) askGps();
+});
+autoAskGps();
+
+// ── SUPABASE HELPERS ───────────────────────────────────────
+const SB_HEADERS = {
+  "apikey": SB_KEY,
+  "Content-Type": "application/json"
+};
+
+async function sbInsert(record){
+  const res = await fetch(SB_URL + "/rest/v1/scans", {
+    method: "POST",
+    mode: "cors",
+    headers: { ...SB_HEADERS, "Prefer": "return=representation" },
+    body: JSON.stringify(record)
+  });
+  const text = await res.text();
+  if(!res.ok) throw new Error("HTTP " + res.status + ": " + text);
+  return JSON.parse(text);
+}
+
+async function sbSelectAll(){
+  const res = await fetch(SB_URL + "/rest/v1/scans?select=*&order=id.desc", {
+    mode: "cors",
+    headers: SB_HEADERS
+  });
+  const text = await res.text();
+  if(!res.ok) throw new Error("HTTP " + res.status + ": " + text);
+  return JSON.parse(text);
+}
+
+async function sbDeleteAll(){
+  const res = await fetch(SB_URL + "/rest/v1/scans?id=gte.0", {
+    method: "DELETE",
+    headers: SB_HEADERS
+  });
+  if(!res.ok) throw new Error(await res.text());
+}
+
+// ── SAVE RECORD ────────────────────────────────────────────
+async function saveRecord(){
+  try{
+    const rec = { name: nameInput.value.trim(), device: getDevice(), status: "completed" };
+    const extra = { device_id: getDeviceId(), browser: getBrowser(), location: geoText };
+    const tiers = [ {...rec, ...extra, gps: gpsText}, {...rec, ...extra, location: (geoText + (gpsText ? " | GPS " + gpsText : ""))}, rec ];
+    let saved = false, lastErr = null;
+    for(const t of tiers){
+      try{ await sbInsert(t); saved = true; break; }
+      catch(e1){
+        lastErr = e1;
+        if(!/column|PGRST204|42703/i.test(String(e1.message))) throw e1;
+      }
+    }
+    if(!saved) throw lastErr;
+    return { ok: true };
+  } catch(err){
+    console.error("Save failed:", err);
+    return { ok: false, error: err.message };
+  }
+}
+
+// ── SCAN LOGIC ─────────────────────────────────────────────
+function begin(e){
+  if(e) e.preventDefault();
+  if(completed || holding) return;
+  if(!nameInput.value.trim()){
+    nameErr.innerHTML = "⚠ እባክዎ መጀመሪያ ስምዎን ያስገቡ<br>Please fill in your name first";
+    nameInput.classList.add("invalid");
+    area.classList.remove("shake"); void area.offsetWidth; area.classList.add("shake");
+    nameInput.focus();
+    return;
+  }
+  if(!gpsReady && !gpsSkipped){
+    nameErr.innerHTML = "📡 ቦታዎ እየተፈለገ ነው፣ ይጠብቁ<br>Please wait for the location countdown";
+    area.classList.remove("shake"); void area.offsetWidth; area.classList.add("shake");
+    if(!gpsBusy) askGps();
+    return;
+  }
+  nameErr.textContent = "";
+  nameInput.disabled = true;
+  holding = true;
+  area.classList.add("holding","scanning");
+  progressBar.style.display = "block";
+  success.style.display = "none";
+  instruction.textContent = "እየተመረመረ ነው...";
+  tapText.textContent = "Keep your finger on the scanner";
+  statusText.textContent = "Fingerprint detected. Keep holding...";
+  progressValue = 0;
+  progress.style.width = "0%";
+  clearInterval(timer);
+  timer = setInterval(()=>{
+    if(!holding){ stopBecauseRemoved(); return; }
+    progressValue += 2;
+    progress.style.width = progressValue + "%";
+    if(progressValue < 30)       statusText.textContent = "Detecting fingerprint...";
+    else if(progressValue < 60)  statusText.textContent = "Reading fingerprint...";
+    else if(progressValue < 90)  statusText.textContent = "Verifying fingerprint...";
+    else                         statusText.textContent = "Finalizing scan...";
+    if(progressValue >= 100) finish();
+  }, 70);
+}
+
+async function finish(){
+  clearInterval(timer);
+  timer = null; completed = true; holding = false;
+  area.classList.remove("holding","scanning");
+  success.style.display = "block";
+  instruction.textContent = "አሻራው ተረጋግጧል";
+  tapText.textContent = "Scan Complete";
+  statusText.textContent = "⏳ Saving record...";
+  const result = await saveRecord();
+  statusText.textContent = result.ok
+    ? "✓ Record saved to database."
+    : "❌ " + result.error;
+}
+
+function stopBecauseRemoved(){
+  clearInterval(timer); timer = null;
+  nameInput.disabled = false;
+  holding = false; completed = false;
+  area.classList.remove("holding","scanning");
+  progressValue = 0; progress.style.width = "0%";
+  progressBar.style.display = "none";
+  success.style.display = "none";
+  instruction.textContent = "ጣትዎን ከስካነሩ ላይ አትንሱ";
+  tapText.textContent = "Finger removed — scan restarted";
+  statusText.textContent = "Please place your finger back and hold it.";
+  updateLock();
+}
+
+function end(e){
+  if(e) e.preventDefault();
+  if(completed) return;
+  if(holding) stopBecauseRemoved();
+}
+
+function resetScan(e){
+  if(e) e.preventDefault();
+  nameInput.disabled = false; nameInput.value = ""; nameErr.textContent = "";
+  clearInterval(timer); timer = null;
+  holding = false; completed = false; progressValue = 0;
+  area.classList.remove("holding","scanning");
+  progress.style.width = "0%";
+  progressBar.style.display = "none";
+  success.style.display = "none";
+  instruction.textContent = "ጣትዎን በምልክቱ ላይ ያስቀምጡ";
+  tapText.textContent = "Hold your finger here until scanning is complete";
+  statusText.textContent = "";
+  refreshGps();
+  updateLock();
+}
+
+area.addEventListener("pointerdown", begin);
+area.addEventListener("pointerup", end);
+area.addEventListener("pointercancel", end);
+area.addEventListener("pointerleave", e=>{ if(holding && e.pointerType!=="mouse") end(e); });
+reset.addEventListener("click", resetScan);
+nameInput.addEventListener("input", updateLock);
+updateLock();
+
+// ── ADMIN SECTION ──────────────────────────────────────────
+const overlay    = document.getElementById("overlay");
+const pwInput    = document.getElementById("pwInput");
+const pwErr      = document.getElementById("pwErr");
+const enterBtn   = document.getElementById("enterBtn");
+const cancelBtn  = document.getElementById("cancelBtn");
+const adminPanel = document.getElementById("adminPanel");
+const logoutBtn  = document.getElementById("logoutBtn");
+const clearBtn   = document.getElementById("clearBtn");
+
+// Tap title 5 times fast
+let tapCount = 0, tapTimer = null;
+document.querySelector(".header h1").addEventListener("click",()=>{
+  tapCount++;
+  clearTimeout(tapTimer);
+  tapTimer = setTimeout(()=>{ tapCount = 0; }, 1800);
+  if(tapCount >= 5){
+    tapCount = 0;
+    pwInput.value = ""; pwErr.textContent = "";
+    overlay.classList.add("show");
+    setTimeout(()=> pwInput.focus(), 200);
+  }
+});
+
+function checkPassword(){
+  if(pwInput.value === ADMIN_PASSWORD){
+    overlay.classList.remove("show");
+    adminPanel.classList.add("show");
+    loadDashboard();
+  } else {
+    pwErr.textContent = "❌ Wrong password. Try again.";
+    pwInput.value = ""; pwInput.focus();
+  }
+}
+
+enterBtn.addEventListener("click", checkPassword);
+pwInput.addEventListener("keydown", e=>{ if(e.key==="Enter") checkPassword(); });
+cancelBtn.addEventListener("click",()=>{
+  overlay.classList.remove("show");
+  pwInput.value = ""; pwErr.textContent = "";
+});
+logoutBtn.addEventListener("click",()=>{ adminPanel.classList.remove("show"); });
+
+// ── LOAD DASHBOARD FROM SUPABASE ───────────────────────────
+async function loadDashboard(){
+  const body  = document.getElementById("recordsBody");
+  const noRec = document.getElementById("noRecords");
+  body.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b;padding:20px">⏳ Loading from database...</td></tr>`;
+  noRec.style.display = "none";
+
+  try{
+    const list = await sbSelectAll();
+    const today = new Date().toDateString();
+    document.getElementById("statTotal").textContent = list.length;
+    document.getElementById("statToday").textContent =
+      list.filter(r => new Date(r.time || r.created_at).toDateString() === today).length;
+
+    body.innerHTML = "";
+    if(list.length === 0){ noRec.style.display = "block"; return; }
+
+    list.forEach((r,i)=>{
+      const d = new Date(r.time || r.created_at);
+      const timeStr = isNaN(d) ? "—" :
+        d.toLocaleDateString(undefined,{weekday:"short",year:"numeric",month:"short",day:"numeric"}) +
+        "<br>" + d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${list.length - i}</td>
+        <td style="font-weight:bold;color:#fff;max-width:110px;word-break:break-word">${esc(r.name)||"—"}</td>
+        <td style="white-space:nowrap">${timeStr}</td>
+        <td style="min-width:140px;max-width:190px;word-break:break-word">
+          <div style="color:#fff">📱 ${esc(r.device)||"Unknown"}</div>
+          ${r.browser ? `<div style="font-size:11px;color:#94a3b8">🌐 ${esc(r.browser)}</div>` : ""}
+          ${r.location ? `<div style="font-size:11px;color:#38bdf8">📍 ${esc(r.location)}</div>` : ""}
+          ${(()=>{ const g=String(r.gps||"").split(","); if(g.length>=2 && !isNaN(g[0]) && !isNaN(g[1]))
+              return `<div style="font-size:12px;margin-top:3px"><a href="https://www.google.com/maps?q=${g[0]},${g[1]}" target="_blank" rel="noopener" style="color:${Number(g[2])>100?"#f59e0b":"#22c55e"};font-weight:bold">📌 ${Number(g[2])>100?"Approx":"Exact"} location${g[2]?" (±"+esc(g[2])+"m)":""}</a></div>`;
+            return `<div style="font-size:11px;color:#f59e0b">📌 No GPS</div>`; })()}
+          ${r.device_id ? `<div style="font-size:11px;color:#a78bfa">ID: ${esc(r.device_id)}</div>` : ""}
+        </td>
+        <td><span class="badge-done">✓ Done</span></td>`;
+      body.appendChild(tr);
+    });
+  } catch(err){
+    body.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#f87171;padding:20px">❌ ${esc(err.message||"Connection error")}</td></tr>`;
+  }
+}
+
+// ── CLEAR ALL FROM SUPABASE ────────────────────────────────
+clearBtn.addEventListener("click", async ()=>{
+  if(confirm("Delete ALL scan records from the database?")){
+    clearBtn.textContent = "⏳ Deleting...";
+    try{
+      await sbDeleteAll();
+    } catch(err){ alert("Delete failed: " + (err.message||err)); }
+    clearBtn.textContent = "🗑️ Clear All Records";
+    loadDashboard();
+  }
+});
 </script>
-</body></html>
+<script>
+(function(){var v=document.createElement("div");v.textContent="v6";v.style.cssText="text-align:center;font-size:10px;color:#475569;padding:6px";document.body.appendChild(v);})();
+</script>
+</body>
+</html>
